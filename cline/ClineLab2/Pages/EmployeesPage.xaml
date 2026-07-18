@@ -1,0 +1,51 @@
+<Page x:Class="ClineLab2.Pages.EmployeesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="#F7F8FA" Title="Nhân viên">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="White" BorderBrush="#E2E8F0"
+                BorderThickness="0,0,0,1" Padding="24,16">
+            <TextBlock Text="👔 Danh sách nhân viên" FontSize="20"
+                       FontWeight="SemiBold" Foreground="#1E293B"/>
+        </Border>
+
+        <!-- DataGrid -->
+        <Border Grid.Row="1" Background="White" Margin="20,16,20,20"
+                BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8">
+            <DataGrid x:Name="DgEmployees" AutoGenerateColumns="False"
+                      Background="Transparent" Foreground="#1A202C"
+                      RowBackground="White" AlternatingRowBackground="#F8FAFC"
+                      BorderThickness="0" GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#F1F5F9"
+                      HeadersVisibility="Column" IsReadOnly="True" RowHeight="42">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#F8FAFC"/>
+                        <Setter Property="Foreground" Value="#475569"/>
+                        <Setter Property="Padding" Value="12,10"/>
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="BorderBrush" Value="#E2E8F0"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding EmployeeId}" Width="60"/>
+                    <DataGridTextColumn Header="Họ tên" Binding="{Binding FullName}" Width="*"/>
+                    <DataGridTextColumn Header="Chức danh" Binding="{Binding Title}" Width="180"/>
+                    <DataGridTextColumn Header="Thành phố" Binding="{Binding City}" Width="120"/>
+                    <DataGridTextColumn Header="Quốc gia" Binding="{Binding Country}" Width="100"/>
+                    <DataGridTextColumn Header="Điện thoại" Binding="{Binding HomePhone}" Width="140"/>
+                    <DataGridTextColumn Header="Ngày vào làm" Binding="{Binding HireDateStr}" Width="130"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</Page>

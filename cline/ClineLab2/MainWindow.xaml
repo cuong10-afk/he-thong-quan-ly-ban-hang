@@ -1,0 +1,83 @@
+<Window x:Class="ClineLab2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Northwind Shop — Quản trị viên"
+        Height="720" Width="1100"
+        MinHeight="620" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#F7F8FA">
+
+    <Window.Resources>
+        <Style x:Key="NavBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,11"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F1F5F9"/>
+                    <Setter Property="Foreground" Value="#1E293B"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
+            <Setter Property="Background" Value="#EEF2FF"/>
+            <Setter Property="Foreground" Value="#4338CA"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- Logo -->
+                <Border DockPanel.Dock="Top" Background="#6366F1" Padding="20,22">
+                    <StackPanel>
+                        <TextBlock Text="🛒 Northwind Shop" Foreground="White"
+                                   FontSize="15" FontWeight="Bold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="TxtUserInfo" Foreground="#C7D2FE"
+                                   FontSize="11" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Divider label -->
+                <TextBlock DockPanel.Dock="Top" Text="MENU CHÍNH" Foreground="#94A3B8"
+                           FontSize="10" FontWeight="Bold" Margin="16,16,16,6"/>
+
+                <!-- Nav -->
+                <StackPanel DockPanel.Dock="Top" Margin="8,0">
+                    <Button x:Name="BtnDashboard" Content="📊  Dashboard"
+                            Style="{StaticResource NavBtnActive}" Click="NavBtn_Click" Tag="Dashboard"/>
+                    <Button x:Name="BtnOrders" Content="📦  Đơn hàng"
+                            Style="{StaticResource NavBtn}" Click="NavBtn_Click" Tag="Orders"/>
+                    <Button x:Name="BtnProducts" Content="🏷️  Sản phẩm"
+                            Style="{StaticResource NavBtn}" Click="NavBtn_Click" Tag="Products"/>
+                    <Button x:Name="BtnCustomers" Content="👥  Khách hàng"
+                            Style="{StaticResource NavBtn}" Click="NavBtn_Click" Tag="Customers"/>
+                    <Button x:Name="BtnEmployees" Content="👔  Nhân viên"
+                            Style="{StaticResource NavBtn}" Click="NavBtn_Click" Tag="Employees"/>
+                </StackPanel>
+
+                <!-- Logout -->
+                <Button DockPanel.Dock="Bottom" Content="🚪  Đăng xuất"
+                        Style="{StaticResource NavBtn}"
+                        Foreground="#EF4444"
+                        Click="BtnLogout_Click" Margin="8,0,8,16"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Frame -->
+        <Frame x:Name="MainFrame" Grid.Column="1"
+               NavigationUIVisibility="Hidden"
+               Background="#F7F8FA"/>
+    </Grid>
+</Window>

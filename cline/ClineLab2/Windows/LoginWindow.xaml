@@ -1,0 +1,150 @@
+<Window x:Class="ClineLab2.Windows.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Northwind Shop — Đăng nhập"
+        Height="620" Width="480"
+        MinHeight="620" MinWidth="460"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResizeWithGrip"
+        Background="#F0F4F8">
+
+    <Window.Resources>
+        <!-- Input Style -->
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1A202C"/>
+            <Setter Property="BorderBrush" Value="#CBD5E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="CaretBrush" Value="#4A5568"/>
+        </Style>
+        <Style x:Key="PwdBox" TargetType="PasswordBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1A202C"/>
+            <Setter Property="BorderBrush" Value="#CBD5E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <!-- Role Card -->
+        <Style x:Key="RoleCard" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#4A5568"/>
+            <Setter Property="BorderBrush" Value="#CBD5E0"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Padding" Value="10,14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#6366F1"/>
+                    <Setter Property="Background" Value="#EEF2FF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="RoleCardActive" TargetType="Button" BasedOn="{StaticResource RoleCard}">
+            <Setter Property="BorderBrush" Value="#6366F1"/>
+            <Setter Property="Background" Value="#EEF2FF"/>
+            <Setter Property="Foreground" Value="#4338CA"/>
+        </Style>
+        <!-- Primary Button -->
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="#6366F1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="0,13"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#4F46E5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <!-- Scrollable to prevent cropping -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid>
+            <Border Background="White" CornerRadius="12" Margin="36,32,36,32">
+                <Border.Effect>
+                    <DropShadowEffect Color="#CBD5E0" BlurRadius="20" ShadowDepth="2" Opacity="0.5"/>
+                </Border.Effect>
+                <StackPanel Margin="36,32,36,32">
+
+                    <!-- Logo -->
+                    <TextBlock Text="🛒" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                    <TextBlock Text="NORTHWIND SHOP" FontSize="22" FontWeight="Bold"
+                               Foreground="#1A202C" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Đăng nhập vào tài khoản của bạn" FontSize="13"
+                               Foreground="#718096" HorizontalAlignment="Center" Margin="0,6,0,24"/>
+
+                    <!-- Role Selector -->
+                    <TextBlock Text="Chọn vai trò" Foreground="#4A5568" FontSize="12"
+                               FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnRoleUser" Grid.Column="0"
+                                Style="{StaticResource RoleCard}" Click="BtnRoleUser_Click">
+                            <StackPanel>
+                                <TextBlock Text="👤" FontSize="24" HorizontalAlignment="Center"/>
+                                <TextBlock Text="User" FontWeight="SemiBold" FontSize="14"
+                                           HorizontalAlignment="Center" Margin="0,4,0,2"
+                                           Foreground="#1A202C"/>
+                                <TextBlock Text="Mua sắm, đặt hàng" FontSize="11"
+                                           HorizontalAlignment="Center" Foreground="#718096"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnRoleAdmin" Grid.Column="2"
+                                Style="{StaticResource RoleCard}" Click="BtnRoleAdmin_Click">
+                            <StackPanel>
+                                <TextBlock Text="👑" FontSize="24" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Admin" FontWeight="SemiBold" FontSize="14"
+                                           HorizontalAlignment="Center" Margin="0,4,0,2"
+                                           Foreground="#1A202C"/>
+                                <TextBlock Text="Quản trị hệ thống" FontSize="11"
+                                           HorizontalAlignment="Center" Foreground="#718096"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Hint -->
+                    <Border x:Name="HintBorder" Visibility="Collapsed"
+                            Background="#EEF2FF" BorderBrush="#C7D2FE" BorderThickness="1"
+                            CornerRadius="6" Padding="12,8" Margin="0,0,0,16">
+                        <TextBlock x:Name="TxtHint" Foreground="#4338CA" FontSize="12"
+                                   TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Username -->
+                    <TextBlock Text="Tên đăng nhập" Foreground="#4A5568" FontSize="12"
+                               FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBox x:Name="TxtUsername" Style="{StaticResource InputBox}" Margin="0,0,0,14"/>
+
+                    <!-- Password -->
+                    <TextBlock Text="Mật khẩu" Foreground="#4A5568" FontSize="12"
+                               FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <PasswordBox x:Name="PwdPassword" Style="{StaticResource PwdBox}" Margin="0,0,0,20"/>
+
+                    <!-- Error -->
+                    <Border x:Name="ErrorBorder" Visibility="Collapsed"
+                            Background="#FFF5F5" BorderBrush="#FEB2B2" BorderThickness="1"
+                            CornerRadius="6" Padding="12,8" Margin="0,0,0,14">
+                        <TextBlock x:Name="TxtError" Foreground="#C53030" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <!-- Login Button -->
+                    <Button x:Name="BtnLogin" Style="{StaticResource PrimaryBtn}"
+                            Content="Đăng nhập →" Click="BtnLogin_Click"/>
+
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Window>

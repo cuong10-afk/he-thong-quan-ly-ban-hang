@@ -1,0 +1,95 @@
+<Window x:Class="ClineLab2.Windows.ProductEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sản phẩm" Height="520" Width="460"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F7F8FA">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1A202C"/>
+            <Setter Property="BorderBrush" Value="#CBD5E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="CaretBrush" Value="#1A202C"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1A202C"/>
+            <Setter Property="BorderBrush" Value="#CBD5E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#6366F1" Padding="24,18">
+            <TextBlock x:Name="TxtTitle" Text="Thêm sản phẩm"
+                       Foreground="White" FontSize="18" FontWeight="Bold"
+                       Margin="0"/>
+        </Border>
+
+        <!-- Form -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,8">
+                <TextBlock Text="Tên sản phẩm *"/>
+                <TextBox x:Name="TxtName"/>
+
+                <TextBlock Text="Danh mục"/>
+                <ComboBox x:Name="CmbCategory" DisplayMemberPath="CategoryName"
+                          SelectedValuePath="CategoryId"/>
+
+                <TextBlock Text="Đơn giá (USD)"/>
+                <TextBox x:Name="TxtPrice"/>
+
+                <TextBlock Text="Số lượng tồn kho"/>
+                <TextBox x:Name="TxtStock"/>
+
+                <TextBlock Text="Quy cách đóng gói"/>
+                <TextBox x:Name="TxtQtyPerUnit"/>
+
+                <CheckBox x:Name="ChkDiscontinued" Content="Ngừng kinh doanh"
+                          Foreground="#475569" FontSize="13" FontWeight="Normal"
+                          Margin="0,0,0,12"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons — cố định ở cuối -->
+        <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0"
+                BorderThickness="0,1,0,0" Padding="24,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Hủy bỏ" Click="BtnCancel_Click"
+                        Background="White" Foreground="#64748B"
+                        BorderBrush="#CBD5E0" BorderThickness="1"
+                        Padding="0,11" FontSize="13" Cursor="Hand"/>
+                <Button Grid.Column="2" Content="💾  Lưu sản phẩm" Click="BtnSave_Click"
+                        Background="#6366F1" Foreground="White" BorderThickness="0"
+                        Padding="0,11" FontSize="13" FontWeight="SemiBold" Cursor="Hand"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

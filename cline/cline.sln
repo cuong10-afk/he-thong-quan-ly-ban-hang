@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36109.1 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClineLab2", "ClineLab2\ClineLab2.csproj", "{B0AAB797-9346-491E-86BD-2D0053EEF68D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B0AAB797-9346-491E-86BD-2D0053EEF68D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0AAB797-9346-491E-86BD-2D0053EEF68D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0AAB797-9346-491E-86BD-2D0053EEF68D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0AAB797-9346-491E-86BD-2D0053EEF68D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {819B17ED-3FD6-404F-8A5D-1F52E621FE13}
+	EndGlobalSection
+EndGlobal
