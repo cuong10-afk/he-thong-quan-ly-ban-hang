@@ -65,6 +65,8 @@
                             Style="{StaticResource NavBtn}" Click="NavBtn_Click" Tag="Customers"/>
                     <Button x:Name="BtnEmployees" Content="👔  Nhân viên"
                             Style="{StaticResource NavBtn}" Click="NavBtn_Click" Tag="Employees"/>
+                    <Button x:Name="BtnUsers" Content="🔐  Tài khoản"
+                            Style="{StaticResource NavBtn}" Click="NavBtn_Click" Tag="Users"/>
                 </StackPanel>
 
                 <!-- Logout -->

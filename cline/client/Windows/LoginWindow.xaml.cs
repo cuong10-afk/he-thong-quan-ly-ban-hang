@@ -52,11 +52,11 @@ namespace ClineLab2.Windows
                 return;
             }
 
-            var (ok, message, token, role) = await ApiService.Login(username, password);
+            var (ok, message, token, role, userId) = await ApiService.Login(username, password);
 
             if (ok && token != null && role != null)
             {
-                ApiService.SetToken(token, username, role);
+                ApiService.SetToken(token, username, role, userId);
                 Window next = role == "Admin" ? new MainWindow() : new UserMainWindow();
                 next.Show();
                 Close();

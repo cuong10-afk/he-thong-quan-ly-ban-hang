@@ -38,6 +38,7 @@ namespace ClineLab2
                 case "Products":   Navigate(new ProductsPage()); break;
                 case "Customers":  Navigate(new CustomersPage()); break;
                 case "Employees":  Navigate(new EmployeesPage()); break;
+                case "Users":      Navigate(new UsersPage()); break;
             }
         }
 

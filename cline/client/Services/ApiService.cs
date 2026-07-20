@@ -17,19 +17,21 @@ namespace ClineLab2.Services
         public static string? Token { get; private set; }
         public static string? CurrentUser { get; private set; }
         public static string? CurrentRole { get; private set; }
+        public static int CurrentUserId { get; private set; }
 
-        public static void SetToken(string token, string username, string role)
+        public static void SetToken(string token, string username, string role, int userId = 0)
         {
             Token = token;
             CurrentUser = username;
             CurrentRole = role;
+            CurrentUserId = userId;
             _http.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
         }
 
         public static void Logout()
         {
-            Token = null; CurrentUser = null; CurrentRole = null;
+            Token = null; CurrentUser = null; CurrentRole = null; CurrentUserId = 0;
             _http.DefaultRequestHeaders.Authorization = null;
         }
 
@@ -37,7 +39,7 @@ namespace ClineLab2.Services
         public static bool IsAdmin => CurrentRole == "Admin";
 
         // ── Auth ──────────────────────────────────────────────
-        public static async Task<(bool ok, string message, string? token, string? role)>
+        public static async Task<(bool ok, string message, string? token, string? role, int userId)>
             Login(string username, string password)
         {
             try
@@ -48,16 +50,18 @@ namespace ClineLab2.Services
                 if (!resp.IsSuccessStatusCode)
                 {
                     var err = JsonDocument.Parse(json).RootElement;
-                    return (false, err.TryGetProperty("message", out var m) ? m.GetString()! : "Lỗi đăng nhập", null, null);
+                    return (false, err.TryGetProperty("message", out var m) ? m.GetString()! : "Lỗi đăng nhập", null, null, 0);
                 }
                 var data = JsonDocument.Parse(json).RootElement;
+                var uid = data.TryGetProperty("userId", out var uidProp) ? uidProp.GetInt32() : 0;
                 return (true, "OK",
                     data.GetProperty("token").GetString(),
-                    data.GetProperty("role").GetString());
+                    data.GetProperty("role").GetString(),
+                    uid);
             }
             catch (Exception ex)
             {
-                return (false, "Không kết nối được server: " + ex.Message, null, null);
+                return (false, "Không kết nối được server: " + ex.Message, null, null, 0);
             }
         }
 
@@ -100,5 +104,35 @@ namespace ClineLab2.Services
             }
             return await resp.Content.ReadAsStringAsync();
         }
+
+        // ── User Management (Admin) ────────────────────────────
+        public static async Task<string> LockUser(int userId)
+            => await PutRaw($"api/users/{userId}/lock");
+
+        public static async Task<string> UnlockUser(int userId)
+            => await PutRaw($"api/users/{userId}/unlock");
+
+        public static async Task<string> ChangeUserRole(int userId, string newRole)
+            => await PutRaw($"api/users/{userId}/role", new { newRole });
+
+        // ── Change Password (User) ─────────────────────────────
+        public static async Task<(bool ok, string message)> ChangePassword(
+            string oldPassword, string newPassword)
+        {
+            try
+            {
+                var resp = await _http.PutAsJsonAsync("api/users/change-password",
+                    new { oldPassword, newPassword });
+                var json = await resp.Content.ReadAsStringAsync();
+                var doc = JsonDocument.Parse(json).RootElement;
+                var msg = doc.TryGetProperty("message", out var m) ? m.GetString()! : "";
+                return (resp.IsSuccessStatusCode, msg);
+            }
+            catch (Exception ex)
+            {
+                return (false, "Lỗi kết nối: " + ex.Message);
+            }
+        }
     }
 }
+

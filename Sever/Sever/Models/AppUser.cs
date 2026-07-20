@@ -9,4 +9,5 @@ public class AppUser
     public string Role { get; set; } = "User"; // User | Admin
     public string? CustomerId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public bool IsActive { get; set; } = true; // false = bị khóa
 }

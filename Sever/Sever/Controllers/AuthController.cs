@@ -73,6 +73,9 @@ public class AuthController : ControllerBase
             if (user == null || !BC.Verify(req.Password, user.PasswordHash))
                 return Unauthorized(new { message = "Sai tên đăng nhập hoặc mật khẩu." });
 
+            if (!user.IsActive)
+                return Unauthorized(new { message = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên." });
+
             var token = GenerateToken(user.Id, user.Username, user.Role);
             return Ok(new AuthResponse(token, user.Role, user.Username, user.Id));
         }

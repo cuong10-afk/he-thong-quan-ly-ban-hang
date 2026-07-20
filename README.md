@@ -12,14 +12,14 @@
 
 ```
 project/
-├── lab2/
+├── Sever/
 │   └── Sever/              # ASP.NET Core Web API (Backend)
 │       ├── Controllers/    # Auth, Orders, Products, Manage
 │       ├── Models/         # Northwind EF Core models
 │       ├── DTOs/           # Data Transfer Objects
 │       └── Program.cs
 └── cline/
-    └── ClineLab2/          # WPF Desktop App (Client)
+    └── client/             # WPF Desktop App (Client)
         ├── Pages/          # Dashboard, Orders, Products, Customers, Employees...
         ├── Services/       # ApiService, CartService
         └── MainWindow.xaml
@@ -45,7 +45,7 @@ project/
 
 ### Backend (API Server)
 ```bash
-cd lab2/Sever
+cd Sever/Sever
 # Cập nhật connection string trong appsettings.json
 dotnet run
 # Swagger UI: https://localhost:{port}/swagger
@@ -53,7 +53,7 @@ dotnet run
 
 ### Client (WPF)
 ```bash
-cd cline/ClineLab2
+cd cline/client
 dotnet run
 ```
 

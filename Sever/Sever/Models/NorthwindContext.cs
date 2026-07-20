@@ -90,6 +90,7 @@ public partial class NorthwindContext : DbContext
             entity.Property(e => e.Role).HasMaxLength(20).HasDefaultValue("Customer");
             entity.Property(e => e.CustomerId).HasMaxLength(5).IsFixedLength();
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
         });
 
         modelBuilder.Entity<AlphabeticalListOfProduct>(entity =>
