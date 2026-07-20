@@ -85,6 +85,19 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Xác nhận" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="✅ Đã nhận hàng" Tag="{Binding OrderId}"
+                                        Click="BtnReceive_Click"
+                                        Background="#10B981" Foreground="White"
+                                        BorderBrush="#059669" BorderThickness="1"
+                                        Padding="8,4" Cursor="Hand" FontSize="11"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Visibility="{Binding ReceiveBtnVisibility}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTemplateColumn Header="" Width="90">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>

@@ -33,6 +33,7 @@ namespace ClineLab2.Pages
                     Status = o.Status == "Shipped" ? "✓ Đã giao" : "⏳ Đang xử lý",
                     StatusBg = o.Status == "Shipped" ? "#DCFCE7" : "#FEF9C3",
                     StatusFg = o.Status == "Shipped" ? "#16A34A" : "#CA8A04",
+                    ReceiveBtnVisibility = o.Status == "Processing" ? Visibility.Visible : Visibility.Collapsed,
                     o.OrderDetails
                 }).ToList();
             }
@@ -143,6 +144,34 @@ namespace ClineLab2.Pages
             grid.Children.Add(total);
             win.Content = grid;
             win.ShowDialog();
+        }
+
+        private async void BtnReceive_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn) return;
+            var orderId = (int)btn.Tag;
+
+            var r = MessageBox.Show($"Xác nhận bạn đã nhận được đơn hàng #{orderId}?",
+                "Xác nhận nhận hàng", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (r != MessageBoxResult.Yes) return;
+
+            try
+            {
+                var ok = await ApiService.Put($"api/orders/{orderId}/receive", new { });
+                if (ok)
+                {
+                    MessageBox.Show("Xác nhận đã nhận hàng thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                    await LoadOrders();
+                }
+                else
+                {
+                    MessageBox.Show("Có lỗi xảy ra khi xác nhận.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi kết nối: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private class PagedOrders { public List<OrderItem> Items { get; set; } = new(); }

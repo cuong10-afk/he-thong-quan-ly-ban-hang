@@ -213,4 +213,22 @@ public class OrdersController : ControllerBase
 
         return Ok(new { message = "Đã hủy đơn hàng thành công." });
     }
+
+    // PUT /api/orders/{id}/receive — User xác nhận đã nhận hàng
+    [HttpPut("{id}/receive")]
+    public async Task<IActionResult> ReceiveOrder(int id)
+    {
+        var appUser = await _db.AppUsers.FindAsync(GetUserId());
+        var order = await _db.Orders
+            .FirstOrDefaultAsync(o => o.OrderId == id && o.CustomerId == appUser!.CustomerId);
+
+        if (order == null) return NotFound(new { message = "Không tìm thấy đơn hàng." });
+        if (order.ShippedDate.HasValue)
+            return BadRequest(new { message = "Đơn hàng đã được nhận từ trước." });
+
+        order.ShippedDate = DateTime.Now;
+        await _db.SaveChangesAsync();
+
+        return Ok(new { message = "Xác nhận đã nhận hàng thành công!" });
+    }
 }
