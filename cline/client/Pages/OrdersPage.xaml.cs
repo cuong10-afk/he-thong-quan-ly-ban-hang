@@ -63,7 +63,7 @@ namespace ClineLab2.Pages
 
             _selectedOrderId = item.OrderId;
             // Chỉ cho ship nếu đang Processing
-            BtnShip.IsEnabled = item.Status == "Processing";
+            BtnShip.IsEnabled = item.Raw.Status == "Processing";
         }
 
         private async void BtnShip_Click(object sender, RoutedEventArgs e)
