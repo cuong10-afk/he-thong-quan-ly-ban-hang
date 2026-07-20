@@ -23,7 +23,7 @@
                       RowBackground="White" AlternatingRowBackground="#F8FAFC"
                       BorderThickness="0" GridLinesVisibility="Horizontal"
                       HorizontalGridLinesBrush="#F1F5F9"
-                      HeadersVisibility="Column" IsReadOnly="True" RowHeight="44">
+                      HeadersVisibility="Column" IsReadOnly="False" RowHeight="44">
                 <DataGrid.ColumnHeaderStyle>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="Background" Value="#F8FAFC"/>
@@ -36,22 +36,31 @@
                     </Style>
                 </DataGrid.ColumnHeaderStyle>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="*">
+                    <DataGridTemplateColumn Header="Chọn" Width="60">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Click="CheckBox_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="*" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock"><Setter Property="Padding" Value="12,0,8,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Đơn giá" Binding="{Binding PriceFormatted}" Width="120">
+                    <DataGridTextColumn Header="Đơn giá" Binding="{Binding PriceFormatted}" Width="120" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock"><Setter Property="Padding" Value="8,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Foreground" Value="#6366F1"/></Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Số lượng" Binding="{Binding Quantity}" Width="90">
+                    <DataGridTextColumn Header="Số lượng" Binding="{Binding Quantity}" Width="90" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock"><Setter Property="Padding" Value="8,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Thành tiền" Binding="{Binding LineTotalFormatted}" Width="120">
+                    <DataGridTextColumn Header="Thành tiền" Binding="{Binding LineTotalFormatted}" Width="120" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock"><Setter Property="Padding" Value="8,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
                         </DataGridTextColumn.ElementStyle>

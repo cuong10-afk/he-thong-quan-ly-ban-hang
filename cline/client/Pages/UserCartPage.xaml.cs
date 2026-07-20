@@ -19,10 +19,23 @@ namespace ClineLab2.Pages
         {
             DgCart.ItemsSource = null;
             DgCart.ItemsSource = CartService.Items.ToList();
-            TxtTotal.Text = $"Tổng: {CartService.TotalPrice:C2}";
+            UpdateTotal();
+        }
+
+        private void UpdateTotal()
+        {
+            var selectedItems = CartService.Items.Where(i => i.IsSelected).ToList();
+            decimal selectedTotal = selectedItems.Sum(i => i.UnitPrice * i.Quantity);
+            TxtTotal.Text = $"Tổng (chọn): {selectedTotal.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))}";
+            
             bool isEmpty = CartService.Items.Count == 0;
             TxtEmpty.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
-            BtnOrder.IsEnabled = !isEmpty;
+            BtnOrder.IsEnabled = selectedItems.Count > 0;
+        }
+
+        private void CheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            UpdateTotal();
         }
 
         private void BtnRemove_Click(object sender, RoutedEventArgs e)

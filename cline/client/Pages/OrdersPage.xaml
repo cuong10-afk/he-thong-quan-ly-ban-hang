@@ -53,7 +53,8 @@
                       HorizontalGridLinesBrush="#F1F5F9"
                       HeadersVisibility="Column" IsReadOnly="True"
                       SelectionMode="Single" RowHeight="42"
-                      SelectionChanged="DgOrders_SelectionChanged">
+                      SelectionChanged="DgOrders_SelectionChanged"
+                      MouseDoubleClick="DgOrders_MouseDoubleClick">
                 <DataGrid.ColumnHeaderStyle>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="Background" Value="#F8FAFC"/>
@@ -90,6 +91,18 @@
                                     <TextBlock Text="{Binding Status}" Foreground="{Binding StatusFg}"
                                                FontSize="11" FontWeight="SemiBold"/>
                                 </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="👁 Xem" Tag="{Binding OrderId}"
+                                        Click="BtnDetail_Click"
+                                        Background="#EEF2FF" Foreground="#4338CA"
+                                        BorderBrush="#C7D2FE" BorderThickness="1"
+                                        Padding="10,5" Cursor="Hand" FontSize="12"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

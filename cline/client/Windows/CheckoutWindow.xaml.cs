@@ -14,13 +14,15 @@ namespace ClineLab2.Windows
         public CheckoutWindow()
         {
             InitializeComponent();
-            OrderSummaryList.ItemsSource = CartService.Items.Select(i => new TextBlock
+            var selectedItems = CartService.Items.Where(i => i.IsSelected).ToList();
+            OrderSummaryList.ItemsSource = selectedItems.Select(i => new TextBlock
             {
                 Text = $"{i.ProductName}  ×{i.Quantity}  →  {i.LineTotalFormatted}",
                 Foreground = System.Windows.Media.Brushes.SlateGray,
                 FontSize = 12, Margin = new Thickness(0, 2, 0, 2)
             }).ToList();
-            TxtTotalAmount.Text = CartService.TotalPrice.ToString("C2",
+            decimal selectedTotal = selectedItems.Sum(i => i.UnitPrice * i.Quantity);
+            TxtTotalAmount.Text = selectedTotal.ToString("C2",
                 System.Globalization.CultureInfo.GetCultureInfo("en-US"));
         }
 
@@ -48,7 +50,7 @@ namespace ClineLab2.Windows
                     shipName, shipAddress, shipCity,
                     shipCountry = string.IsNullOrEmpty(shipCountry) ? "Vietnam" : shipCountry,
                     freight = 0, shipVia = 1,
-                    items = CartService.Items.Select(i => new
+                    items = CartService.Items.Where(i => i.IsSelected).Select(i => new
                     {
                         productId = i.ProductId,
                         quantity  = i.Quantity,
@@ -67,7 +69,14 @@ namespace ClineLab2.Windows
                 {
                     var data = JsonDocument.Parse(body).RootElement;
                     var orderId = data.TryGetProperty("orderId", out var oid) ? oid.GetInt32() : 0;
-                    CartService.Clear();
+                    
+                    // Remove only purchased items from Cart
+                    var purchased = CartService.Items.Where(i => i.IsSelected).ToList();
+                    foreach (var item in purchased)
+                    {
+                        CartService.Remove(item.ProductId);
+                    }
+
                     OrderPlaced = true;
                     DialogResult = true;
                     MessageBox.Show($"🎉 Đặt hàng thành công!\nMã đơn: #{orderId}",

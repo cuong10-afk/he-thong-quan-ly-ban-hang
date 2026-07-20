@@ -39,6 +39,7 @@ namespace ClineLab2.Services
 
     public class CartItem
     {
+        public bool IsSelected { get; set; } = true;
         public int ProductId { get; set; }
         public string ProductName { get; set; } = "";
         public decimal UnitPrice { get; set; }
