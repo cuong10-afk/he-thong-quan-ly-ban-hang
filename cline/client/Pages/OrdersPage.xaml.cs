@@ -59,29 +59,9 @@ namespace ClineLab2.Pages
         private void DgOrders_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             dynamic? item = DgOrders.SelectedItem;
-            if (item == null) { BtnShip.IsEnabled = false; return; }
+            if (item == null) return;
 
             _selectedOrderId = item.OrderId;
-            // Chỉ cho ship nếu đang Processing
-            BtnShip.IsEnabled = item.Raw.Status == "Processing";
-        }
-
-        private async void BtnShip_Click(object sender, RoutedEventArgs e)
-        {
-            if (_selectedOrderId == null) return;
-            var r = MessageBox.Show($"Xác nhận đánh dấu đơn #{_selectedOrderId} đã giao?",
-                "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (r != MessageBoxResult.Yes) return;
-
-            var ok = await ApiService.Put($"api/manage/orders/{_selectedOrderId}/ship", new { });
-            if (ok)
-            {
-                MessageBox.Show("Đã cập nhật trạng thái giao hàng!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
-                BtnShip.IsEnabled = false;
-                await LoadOrders();
-            }
-            else
-                MessageBox.Show("Cập nhật thất bại!", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         private async void BtnSearch_Click(object sender, RoutedEventArgs e)

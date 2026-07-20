@@ -97,31 +97,21 @@
             </DataGrid>
         </Border>
 
-        <!-- Pagination + Action -->
+        <!-- Pagination -->
         <Border Grid.Row="3" Padding="20,12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="◀  Trước" x:Name="BtnPrev" Click="BtnPrev_Click"
-                            Background="White" Foreground="#4A5568"
-                            BorderBrush="#CBD5E0" BorderThickness="1"
-                            Padding="14,8" Margin="0,0,8,0" Cursor="Hand" FontSize="12"/>
-                    <Border Background="White" BorderBrush="#CBD5E0" BorderThickness="1" Padding="14,8">
-                        <TextBlock x:Name="TxtPage" Text="Trang 1" Foreground="#475569" FontSize="12"/>
-                    </Border>
-                    <Button Content="Sau  ▶" x:Name="BtnNext" Click="BtnNext_Click"
-                            Background="White" Foreground="#4A5568"
-                            BorderBrush="#CBD5E0" BorderThickness="1"
-                            Padding="14,8" Margin="8,0,0,0" Cursor="Hand" FontSize="12"/>
-                </StackPanel>
-                <Button x:Name="BtnShip" Grid.Column="1" Content="✅  Đánh dấu đã giao"
-                        Background="#16A34A" Foreground="White" BorderThickness="0"
-                        Padding="18,9" FontSize="13" Cursor="Hand"
-                        IsEnabled="False" Click="BtnShip_Click"/>
-            </Grid>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="◀  Trước" x:Name="BtnPrev" Click="BtnPrev_Click"
+                        Background="White" Foreground="#4A5568"
+                        BorderBrush="#CBD5E0" BorderThickness="1"
+                        Padding="14,8" Margin="0,0,8,0" Cursor="Hand" FontSize="12"/>
+                <Border Background="White" BorderBrush="#CBD5E0" BorderThickness="1" Padding="14,8">
+                    <TextBlock x:Name="TxtPage" Text="Trang 1" Foreground="#475569" FontSize="12"/>
+                </Border>
+                <Button Content="Sau  ▶" x:Name="BtnNext" Click="BtnNext_Click"
+                        Background="White" Foreground="#4A5568"
+                        BorderBrush="#CBD5E0" BorderThickness="1"
+                        Padding="14,8" Margin="8,0,0,0" Cursor="Hand" FontSize="12"/>
+            </StackPanel>
         </Border>
     </Grid>
 </Page>
