@@ -23,7 +23,8 @@
                       RowBackground="White" AlternatingRowBackground="#F8FAFC"
                       BorderThickness="0" GridLinesVisibility="Horizontal"
                       HorizontalGridLinesBrush="#F1F5F9"
-                      HeadersVisibility="Column" IsReadOnly="False" RowHeight="44">
+                      HeadersVisibility="Column" IsReadOnly="False" RowHeight="44"
+                      CanUserAddRows="False">
                 <DataGrid.ColumnHeaderStyle>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="Background" Value="#F8FAFC"/>

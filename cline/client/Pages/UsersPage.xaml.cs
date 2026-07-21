@@ -130,7 +130,7 @@ namespace ClineLab2.Pages
             }
         }
 
-        // ── Change Password ──────────────────────────────────────────────────
+        // ── Change Password 
         private async void BtnChangePassword_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new Windows.ChangePasswordWindow();
@@ -145,7 +145,7 @@ namespace ClineLab2.Pages
                 MessageBox.Show(message, "Thất bại", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
-        // ── Search ───────────────────────────────────────────────────────────
+        // ── Search 
         private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             _searchTimer?.Dispose();
@@ -191,7 +191,7 @@ namespace ClineLab2.Pages
         }
     }
 
-    // ── Model ────────────────────────────────────────────────────────────────
+    // ── Model 
     public class UserItem
     {
         public int Id { get; set; }
