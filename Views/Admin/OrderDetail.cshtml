@@ -1,0 +1,40 @@
+@model NorthwindMVC.Models.Order
+@{
+    ViewData["Title"] = $"Chi tiết Đơn #{Model.OrderId}";
+    decimal total = (decimal)(Model.OrderDetails?.Sum(od => (double)od.UnitPrice * od.Quantity * (1 - od.Discount)) ?? 0);
+}
+
+<div class="mb-3">
+    <a href="/Admin/Orders" class="btn btn-outline-secondary btn-sm">← Quay lại danh sách</a>
+</div>
+
+<div class="page-header">
+    <h1>📋 Chi tiết Đơn hàng #@Model.OrderId</h1>
+    <p>Đặt ngày @(Model.OrderDate?.ToString("dd/MM/yyyy")) — Khách: @(Model.Customer?.CompanyName ?? Model.CustomerId ?? "Không rõ")</p>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;overflow:hidden">
+    <table class="table table-custom mb-0">
+        <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Giảm giá</th><th>Thành tiền</th></tr></thead>
+        <tbody>
+            @foreach (var od in Model.OrderDetails ?? new List<NorthwindMVC.Models.OrderDetail>())
+            {
+                var sub = (decimal)((double)od.UnitPrice * od.Quantity * (1 - od.Discount));
+                <tr>
+                    <td class="fw-semibold">@(od.Product?.ProductName ?? $"SP #{od.ProductId}")</td>
+                    <td>@string.Format("{0:N0} đ", od.UnitPrice)</td>
+                    <td>@od.Quantity</td>
+                    <td>@(od.Discount > 0 ? $"{od.Discount*100:N0}%" : "—")</td>
+                    <td class="fw-bold text-success">@string.Format("{0:N0} đ", sub)</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-light">
+                <td colspan="4" class="text-end fw-bold">Tổng cộng:</td>
+                <td class="fw-bold text-success fs-5">@string.Format("{0:N0} đ", total)</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+

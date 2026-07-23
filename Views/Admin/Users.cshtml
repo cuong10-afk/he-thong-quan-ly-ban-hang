@@ -1,0 +1,151 @@
+@model IEnumerable<NorthwindMVC.Models.AppUser>
+@{
+    ViewData["Title"] = "Quản lý nhân viên & tài khoản";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-primary mb-1"><i class="fa fa-users-cog me-2"></i>Quản Lý Nhân Viên & Khách Hàng (UC-33)</h3>
+        <p class="text-muted mb-0">Tạo tài khoản nhân viên (StoreManager, Kitchen, Shipper) và quản lý trạng thái tài khoản.</p>
+    </div>
+    <button class="btn btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#createStaffModal">
+        <i class="fa fa-user-plus me-1"></i>Tạo Tài Khoản Nhân Viên Mới
+    </button>
+</div>
+
+<!-- Filter Bar -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-3">
+        <form method="get" action="/Admin/Users" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="Tìm theo tên đăng nhập, email, tên..." value="@ViewBag.Search" />
+            </div>
+            <div class="col-md-4">
+                <select name="role" class="form-select">
+                    <option value="">-- Tất cả vai trò --</option>
+                    <option value="Customer" selected="@(ViewBag.Role == "Customer")">Customer</option>
+                    <option value="StoreManager" selected="@(ViewBag.Role == "StoreManager")">StoreManager</option>
+                    <option value="Kitchen" selected="@(ViewBag.Role == "Kitchen")">Kitchen</option>
+                    <option value="Shipper" selected="@(ViewBag.Role == "Shipper")">Shipper</option>
+                    <option value="Admin" selected="@(ViewBag.Role == "Admin")">Admin</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100 fw-bold"><i class="fa fa-filter me-1"></i>Lọc</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Tên đăng nhập</th>
+                    <th>Họ và tên</th>
+                    <th>Email / SĐT</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="ps-3 fw-bold">#@user.Id</td>
+                        <td class="fw-bold">@user.Username</td>
+                        <td>@(user.FullName ?? "-")</td>
+                        <td>@user.Email <br /><small class="text-muted">@user.PhoneNumber</small></td>
+                        <td><span class="badge bg-info text-dark fs-6">@user.Role</span></td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="badge bg-success">Hoạt Động</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Bị Khóa</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.Username != "admin")
+                            {
+                                if (user.IsActive)
+                                {
+                                    <form method="post" action="/Admin/LockUser" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa fa-lock me-1"></i>Khóa</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" action="/Admin/UnlockUser" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="btn btn-outline-success btn-sm"><i class="fa fa-unlock me-1"></i>Mở Khóa</button>
+                                    </form>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create Staff Modal (UC-33) -->
+<div class="modal fade" id="createStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Admin/CreateStaff">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">Tạo Tài Khoản Nhân Viên (UC-33)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên đăng nhập <span class="text-danger">*</span></label>
+                        <input type="text" name="username" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Họ và tên nhân viên</label>
+                        <input type="text" name="fullName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số điện thoại</label>
+                        <input type="text" name="phoneNumber" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Vai trò công việc <span class="text-danger">*</span></label>
+                        <select name="role" class="form-select fw-bold">
+                            <option value="StoreManager">👔 Store Manager (Quản lý đơn & menu)</option>
+                            <option value="Kitchen">👨‍🍳 Kitchen Staff (Nhà bếp chế biến)</option>
+                            <option value="Shipper">🛵 Shipper (Giao hàng nội bộ)</option>
+                            <option value="Admin">👑 Admin (Quản trị hệ thống)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mật khẩu ban đầu <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="form-control" required />
+                        <div class="form-text text-muted">Bắt buộc theo BR-014 (Min 8 ký tự, 1 số, 1 ký tự đặc biệt).</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success fw-bold">Tạo Nhân Viên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

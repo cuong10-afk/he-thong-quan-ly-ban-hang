@@ -1,0 +1,101 @@
+@model IEnumerable<NorthwindMVC.Models.Product>
+@{
+    ViewData["Title"] = "Thực Đơn Món Ăn";
+    var categories = ViewBag.Categories as List<NorthwindMVC.Models.Category> ?? new();
+    int cartCount = ViewBag.CartCount ?? 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-primary mb-1"><i class="fa fa-utensils me-2"></i>Thực Đơn Fast Food Online</h3>
+        <p class="text-muted mb-0">Thức ăn nhanh tươi ngon, giao tận nơi nhanh chóng!</p>
+    </div>
+    <a href="/User/Cart" class="btn btn-warning position-relative px-4 py-2 fw-bold">
+        <i class="fa fa-shopping-cart me-2"></i>Giỏ Hàng
+        @if (cartCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                @cartCount
+            </span>
+        }
+    </a>
+</div>
+
+<!-- Filter & Search Bar -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-3">
+        <form method="get" action="/User/Products" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="fa fa-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control border-0 bg-light" placeholder="Tìm tên món ăn..." value="@ViewBag.Search" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="categoryId" class="form-select border-0 bg-light">
+                    <option value="">-- Tất cả danh mục món --</option>
+                    @foreach (var c in categories)
+                    {
+                        <option value="@c.CategoryId" selected="@(ViewBag.CategoryId == c.CategoryId)">@c.CategoryName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 fw-bold"><i class="fa fa-filter me-1"></i>Lọc món</button>
+                <a href="/User/Products" class="btn btn-outline-secondary"><i class="fa fa-undo"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Product Cards Grid -->
+<div class="row g-3">
+    @if (!Model.Any())
+    {
+        <div class="col-12 text-center py-5">
+            <div class="fs-1 text-muted"><i class="fa fa-hamburger"></i></div>
+            <h5 class="text-muted mt-2">Không tìm thấy món ăn phù hợp.</h5>
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model)
+        {
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body d-flex flex-column p-3">
+                        <div class="badge bg-info text-dark align-self-start mb-2">@item.Category?.CategoryName</div>
+                        <h6 class="fw-bold text-dark mb-2">@item.ProductName</h6>
+                        <small class="text-muted mb-3">Tình trạng: Kho còn @item.UnitsInStock phần</small>
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <span class="fs-5 fw-bold text-danger">@((item.UnitPrice ?? 0).ToString("N0")) VNĐ</span>
+                            <form method="post" action="/User/AddToCart" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3">
+                                    <i class="fa fa-cart-plus me-1"></i>Thêm
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Pagination -->
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" href="/User/Products?search=@ViewBag.Search&categoryId=@ViewBag.CategoryId&page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

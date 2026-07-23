@@ -1,0 +1,68 @@
+@model IEnumerable<NorthwindMVC.Models.Product>
+@{
+    ViewData["Title"] = "Quản lý thực đơn & giá";
+    var categories = ViewBag.Categories as List<NorthwindMVC.Models.Category> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-primary mb-1"><i class="fa fa-hamburger me-2"></i>Quản Lý Thực Đơn & Giá Bán (UC-21 - UC-24)</h3>
+        <p class="text-muted mb-0">Cập nhật trạng thái tạm ngưng bán (Out of Stock) và giá sản phẩm.</p>
+    </div>
+    <a href="/StoreManager/PendingOrders" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-1"></i>Quay lại Quản lý đơn</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Mã món</th>
+                    <th>Tên món ăn</th>
+                    <th>Danh mục</th>
+                    <th>Kho còn</th>
+                    <th>Trạng thái bán (UC-22)</th>
+                    <th>Giá bán hiện tại (UC-23)</th>
+                    <th>Cập nhật giá</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="ps-3 fw-bold text-muted">#@p.ProductId</td>
+                        <td class="fw-bold">@p.ProductName</td>
+                        <td><span class="badge bg-secondary">@p.Category?.CategoryName</span></td>
+                        <td>@p.UnitsInStock</td>
+                        <td>
+                            @if (!p.Discontinued)
+                            {
+                                <span class="badge bg-success">🟢 Đang Bán</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">🔴 Tạm Ngưng Bán</span>
+                            }
+                            <form method="post" action="/StoreManager/ToggleAvailability" class="d-inline ms-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <button type="submit" class="btn btn-outline-dark btn-sm py-0" style="font-size:11px;">
+                                    Đổi Trạng Thái
+                                </button>
+                            </form>
+                        </td>
+                        <td class="fw-bold text-danger">@((p.UnitPrice ?? 0).ToString("N0")) VNĐ</td>
+                        <td>
+                            <form method="post" action="/StoreManager/UpdatePrice" class="d-flex align-items-center gap-1" style="max-width:200px;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <input type="number" name="newPrice" class="form-control form-control-sm" value="@(p.UnitPrice ?? 0)" min="0" step="1000" />
+                                <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-save"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

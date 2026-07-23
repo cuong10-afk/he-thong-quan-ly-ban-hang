@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var revenueList = ViewBag.RevenueByMonth as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<div class="page-header">
+    <h1>📊 Dashboard</h1>
+    <p>Tổng quan hệ thống bán hàng Northwind Shop</p>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value text-success">@string.Format("{0:N0} đ", ViewBag.TotalRevenue)</div>
+            <div class="stat-label">Tổng doanh thu</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value" style="color:#6366F1">@ViewBag.TotalOrders</div>
+            <div class="stat-label">Tổng đơn hàng</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-value" style="color:#F59E0B">@ViewBag.TotalProducts</div>
+            <div class="stat-label">Sản phẩm</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="stat-icon">👤</div>
+            <div class="stat-value" style="color:#06B6D4">@ViewBag.TotalUsers</div>
+            <div class="stat-label">Tài khoản</div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Chart -->
+<div class="card border-0 shadow-sm" style="border-radius:16px">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-4">📈 Doanh thu theo tháng</h5>
+        <canvas id="revenueChart" height="100"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = [@Html.Raw(string.Join(",", revenueList.Select(x => $"\"{x.Month}/{x.Year}\"")))];
+const data   = [@Html.Raw(string.Join(",", revenueList.Select(x => x.Revenue.ToString("F0"))))];
+new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: {
+        labels,
+        datasets: [{
+            label: 'Doanh thu (đ)',
+            data,
+            backgroundColor: 'rgba(99,102,241,.7)',
+            borderColor: '#6366F1',
+            borderWidth: 2,
+            borderRadius: 6,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { ticks: { callback: v => v.toLocaleString('vi-VN') + ' đ' } }
+        }
+    }
+});
+</script>
+}

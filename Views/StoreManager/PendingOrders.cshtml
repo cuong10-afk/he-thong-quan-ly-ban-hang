@@ -1,0 +1,174 @@
+@model IEnumerable<NorthwindMVC.Models.Order>
+@{
+    ViewData["Title"] = "Duyệt đơn hàng";
+    var inProgressOrders = ViewBag.InProgressOrders as List<NorthwindMVC.Models.Order> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-primary mb-1"><i class="fa fa-clipboard-check me-2"></i>Quản Lý & Duyệt Đơn Hàng (Store Manager)</h3>
+        <p class="text-muted mb-0">Tiếp nhận đơn hàng mới và chuyển tới bộ phận nhà bếp / shipper.</p>
+    </div>
+    <a href="/StoreManager/ManageMenu" class="btn btn-outline-secondary"><i class="fa fa-hamburger me-1"></i>Quản lý Menu & Giá</a>
+</div>
+
+<!-- Pending Orders Section -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-warning text-dark py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold"><i class="fa fa-bell me-2"></i>Đơn Hàng Đang Chờ Duyệt (Pending Queue)</h5>
+        <span class="badge bg-dark">@Model.Count() đơn chờ</span>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-center text-muted">
+                <i class="fa fa-check-circle fs-3 mb-2 text-success"></i>
+                <div>Hiện không có đơn hàng nào đang chờ duyệt!</div>
+            </div>
+        }
+        else
+        {
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Mã đơn</th>
+                        <th>Thời gian</th>
+                        <th>Khách hàng</th>
+                        <th>SĐT</th>
+                        <th>Địa chỉ</th>
+                        <th>Thanh toán</th>
+                        <th>Tổng tiền</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        var total = order.OrderDetails.Sum(od => od.UnitPrice * od.Quantity) + order.ShippingFee;
+                        <tr>
+                            <td class="ps-3 fw-bold text-primary">#@order.OrderId</td>
+                            <td>@(order.OrderDate?.ToString("HH:mm:ss dd/MM"))</td>
+                            <td class="fw-bold">@order.RecipientName</td>
+                            <td>@order.RecipientPhone</td>
+                            <td class="small">@order.DeliveryAddress</td>
+                            <td>
+                                <span class="badge bg-info text-dark">@order.PaymentMethod (@order.PaymentStatus)</span>
+                            </td>
+                            <td class="fw-bold text-danger">@total.ToString("N0") VNĐ</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <form method="post" action="/StoreManager/AcceptOrder">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="orderId" value="@order.OrderId" />
+                                        <button type="submit" class="btn btn-success btn-sm fw-bold px-3">
+                                            <i class="fa fa-check me-1"></i>Chấp Nhận
+                                        </button>
+                                    </form>
+
+                                    <button class="btn btn-outline-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#rejectModal_@order.OrderId">
+                                        <i class="fa fa-times me-1"></i>Từ Chối
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<!-- In-Progress Orders Section -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-info text-white py-3">
+        <h5 class="mb-0 fw-bold"><i class="fa fa-tasks me-2"></i>Đơn Hàng Đang Xử Lý & Đã Duyệt</h5>
+    </div>
+    <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Mã đơn</th>
+                    <th>Thời gian</th>
+                    <th>Khách hàng</th>
+                    <th>Trạng thái</th>
+                    <th>Shipper</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in inProgressOrders)
+                {
+                    <tr>
+                        <td class="ps-3 fw-bold">#@order.OrderId</td>
+                        <td>@(order.OrderDate?.ToString("HH:mm dd/MM"))</td>
+                        <td>@order.RecipientName (@order.RecipientPhone)</td>
+                        <td>
+                            <span class="badge bg-primary fs-6">@order.Status</span>
+                        </td>
+                        <td>
+                            @if (order.ShipperUser != null)
+                            {
+                                <span class="fw-bold text-success"><i class="fa fa-motorcycle me-1"></i>@order.ShipperUser.FullName</span>
+                            }
+                            else if (!string.IsNullOrEmpty(order.ExternalCourierInfo))
+                            {
+                                <span class="badge bg-secondary">@order.ExternalCourierInfo</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted italic">Chưa phân công</span>
+                            }
+                        </td>
+                        <td>
+                            @if (order.Status == "Ready" && order.ShipperId == null && string.IsNullOrEmpty(order.ExternalCourierInfo))
+                            {
+                                <a href="/StoreManager/AssignDelivery?orderId=@order.OrderId" class="btn btn-warning btn-sm fw-bold">
+                                    <i class="fa fa-motorcycle me-1"></i>Phân Công Giao Hàng (UC-25)
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="small text-muted">Đã điều phối</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Reject Order Modals (UC-20) -->
+@foreach (var order in Model)
+{
+    <div class="modal fade" id="rejectModal_@order.OrderId" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="/StoreManager/RejectOrder">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@order.OrderId" />
+
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title fw-bold">Từ Chối Đơn Hàng #@order.OrderId</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Lý do từ chối (UC-20):</label>
+                            <select name="reason" class="form-select mb-2">
+                                <option value="Hết nguyên liệu / Hết món">Hết nguyên liệu / Hết món</option>
+                                <option value="Cửa hàng chuẩn bị đóng cửa">Cửa hàng chuẩn bị đóng cửa</option>
+                                <option value="Địa chỉ ngoài vùng phục vụ">Địa chỉ ngoài vùng phục vụ</option>
+                                <option value="Quá tải không phục vụ kịp">Quá tải không phục vụ kịp</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-danger fw-bold">Xác Nhận Từ Chối</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

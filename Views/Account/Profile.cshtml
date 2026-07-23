@@ -1,0 +1,53 @@
+@model NorthwindMVC.Models.AppUser
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0 fw-bold"><i class="fa fa-id-card me-2"></i>Thông Tin Cá Nhân</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="/Account/UpdateProfile">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên đăng nhập</label>
+                        <input type="text" class="form-control bg-light" value="@Model.Username" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email</label>
+                        <input type="email" class="form-control bg-light" value="@Model.Email" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Vai trò hệ thống</label>
+                        <input type="text" class="form-control bg-light fw-bold text-primary" value="@Model.Role" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Họ và tên</label>
+                        <input type="text" name="fullName" class="form-control" value="@Model.FullName" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số điện thoại</label>
+                        <input type="text" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Địa chỉ nhận hàng</label>
+                        <input type="text" name="address" class="form-control" value="@Model.Address" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">
+                        <i class="fa fa-save me-2"></i>Lưu Thay Đổi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,139 @@
+/* ═══ NORTHWIND SHOP — site.css ═══════════════════════════════ */
+:root {
+    --sidebar-w: 220px;
+    --primary: #6366F1;
+    --primary-dark: #4338CA;
+    --sidebar-bg: #1E1B4B;
+    --body-bg: #F7F8FA;
+    --card-bg: #ffffff;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --success: #22C55E;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+}
+
+/* ── Body ───────────────────────────────────────────────────── */
+body.app-body { background: var(--body-bg); font-family: 'Segoe UI', sans-serif; }
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: linear-gradient(160deg, #1E1B4B 0%, #312E81 100%);
+    border-right: 1px solid rgba(255,255,255,.08);
+    position: sticky; top: 0; height: 100vh;
+}
+.sidebar-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.sidebar-logo { font-size: 28px; }
+.nav-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: #7C83CF; padding: 12px 20px 4px;
+}
+.sidebar-link {
+    color: #C7D2FE !important; font-size: 13px;
+    border-radius: 8px; margin: 1px 0; padding: 10px 14px !important;
+    transition: all .15s;
+}
+.sidebar-link:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+.sidebar-link.active { background: rgba(99,102,241,.35) !important; color: #fff !important; font-weight: 600; }
+
+/* ── Main Content ────────────────────────────────────────────── */
+.main-content { padding: 28px 32px; background: var(--body-bg); min-height: 100vh; }
+
+/* ── Cards ───────────────────────────────────────────────────── */
+.card-stat {
+    background: var(--card-bg); border-radius: 16px;
+    padding: 24px; border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.card-stat .stat-icon { font-size: 32px; margin-bottom: 8px; }
+.card-stat .stat-value { font-size: 28px; font-weight: 700; color: var(--text-main); }
+.card-stat .stat-label { font-size: 13px; color: var(--text-muted); }
+
+/* ── Page Header ─────────────────────────────────────────────── */
+.page-header { margin-bottom: 24px; }
+.page-header h1 { font-size: 22px; font-weight: 700; color: var(--text-main); margin: 0; }
+.page-header p { font-size: 13px; color: var(--text-muted); margin: 4px 0 0; }
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn-primary-custom {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    border: none; color: #fff; border-radius: 8px;
+    padding: 8px 18px; font-weight: 600; font-size: 13px;
+    transition: opacity .15s;
+}
+.btn-primary-custom:hover { opacity: .88; color: #fff; }
+
+/* ── Table ───────────────────────────────────────────────────── */
+.table-custom { border-collapse: separate; border-spacing: 0; }
+.table-custom thead th {
+    background: #F8FAFC; color: var(--text-muted);
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); padding: 12px 16px;
+}
+.table-custom tbody td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid #F1F5F9; }
+.table-custom tbody tr:hover { background: #F8FAFC; }
+
+/* ── Badges ──────────────────────────────────────────────────── */
+.badge-role-admin { background: #EDE9FE; color: #7C3AED; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+.badge-role-user  { background: #DBEAFE; color: #1D4ED8; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+.badge-active   { background: #DCFCE7; color: #15803D; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+.badge-locked   { background: #FEE2E2; color: #DC2626; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+
+/* ── Login Page ──────────────────────────────────────────────── */
+.login-wrapper { min-height: 100vh; display: flex; }
+.login-banner {
+    width: 380px; min-height: 100vh;
+    background: linear-gradient(160deg, #6366F1 0%, #8B5CF6 50%, #06B6D4 100%);
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    padding: 48px 40px; color: white;
+}
+.login-form-area {
+    flex: 1; background: #0F172A; display: flex;
+    align-items: center; justify-content: center; padding: 48px 40px;
+}
+.login-card { width: 100%; max-width: 440px; }
+.role-card {
+    border: 2px solid #334155; border-radius: 12px; padding: 16px 20px;
+    cursor: pointer; transition: all .2s; background: #1E293B; color: #94A3B8;
+}
+.role-card:hover { border-color: #6366F1; color: #fff; }
+.role-card.selected { border-color: #6366F1; background: rgba(99,102,241,.15); color: #fff; }
+.input-dark {
+    background: #1E293B !important; border: 1.5px solid #334155 !important;
+    color: #F1F5F9 !important; border-radius: 8px; padding: 12px 14px;
+}
+.input-dark:focus { border-color: #6366F1 !important; box-shadow: none !important; }
+.input-dark::placeholder { color: #475569 !important; }
+.btn-login {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    border: none; color: #fff; border-radius: 8px;
+    padding: 13px; font-weight: 600; font-size: 15px;
+    width: 100%; transition: opacity .15s;
+}
+.btn-login:hover { opacity: .88; color: #fff; }
+.btn-login:disabled { opacity: .5; }
+
+/* ── Product Cards ───────────────────────────────────────────── */
+.product-card {
+    border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; transition: all .2s;
+    background: white; height: 100%;
+}
+.product-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.1); transform: translateY(-2px); }
+.product-card .card-body { padding: 16px; }
+.product-icon { font-size: 48px; padding: 24px; text-align: center; background: #F8FAFC; }
+.price-tag { font-size: 18px; font-weight: 700; color: var(--primary); }
+
+/* ── Password strength bar ───────────────────────────────────── */
+.strength-bar { height: 4px; border-radius: 2px; background: #334155; transition: background .3s; }
+
+/* ── Pagination ──────────────────────────────────────────────── */
+.page-link { border-radius: 8px !important; margin: 0 2px; border-color: var(--border); color: var(--text-main); }
+.page-item.active .page-link { background: var(--primary); border-color: var(--primary); }

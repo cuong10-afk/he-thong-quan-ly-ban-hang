@@ -1,0 +1,237 @@
+@model NorthwindMVC.Models.Order
+@{
+    ViewData["Title"] = $"Theo dõi đơn hàng #{Model.OrderId}";
+    var totalMoney = Model.OrderDetails.Sum(od => od.UnitPrice * od.Quantity) + Model.ShippingFee;
+    bool canCancel = Model.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+    bool isCompleted = Model.Status.Equals("Completed", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+
+        <!-- Header Card -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4 text-center">
+                <h4 class="fw-bold text-primary mb-2"><i class="fa fa-map-marker-alt me-2"></i>Theo Dõi Tiến Độ Đơn Hàng #@Model.OrderId</h4>
+                <p class="text-muted mb-0">Ngày đặt: @(Model.OrderDate?.ToString("dd/MM/yyyy HH:mm:ss"))</p>
+                <div class="mt-2">
+                    <span class="badge bg-primary fs-6 px-3 py-2">Trạng thái: @Model.Status</span>
+                    <span class="badge bg-secondary fs-6 px-3 py-2 ms-1">Thanh toán: @Model.PaymentMethod (@Model.PaymentStatus)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Timeline Visual Bar -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4 text-center">Tiến Trình Đơn Hàng</h5>
+                <div class="d-flex justify-content-between text-center position-relative">
+                    <div class="flex-fill">
+                        <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(Model.Status != "Cancelled" && Model.Status != "CancelledByStore" ? "bg-success text-white" : "bg-secondary text-white")" style="width:45px; height:45px;">
+                            <i class="fa fa-receipt"></i>
+                        </div>
+                        <div class="fw-bold small mt-2">Chờ Duyệt</div>
+                    </div>
+                    <div class="flex-fill">
+                        <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(Model.Status == "Accepted" || Model.Status == "Preparing" || Model.Status == "Ready" || Model.Status == "Delivering" || Model.Status == "Completed" ? "bg-success text-white" : "bg-light text-muted border")" style="width:45px; height:45px;">
+                            <i class="fa fa-fire"></i>
+                        </div>
+                        <div class="fw-bold small mt-2">Chế Biến</div>
+                    </div>
+                    <div class="flex-fill">
+                        <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(Model.Status == "Ready" || Model.Status == "Delivering" || Model.Status == "Completed" ? "bg-success text-white" : "bg-light text-muted border")" style="width:45px; height:45px;">
+                            <i class="fa fa-box"></i>
+                        </div>
+                        <div class="fw-bold small mt-2">Sẵn Sàng Giao</div>
+                    </div>
+                    <div class="flex-fill">
+                        <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(Model.Status == "Delivering" || Model.Status == "Completed" ? "bg-success text-white" : "bg-light text-muted border")" style="width:45px; height:45px;">
+                            <i class="fa fa-motorcycle"></i>
+                        </div>
+                        <div class="fw-bold small mt-2">Đang Giao</div>
+                    </div>
+                    <div class="flex-fill">
+                        <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(Model.Status == "Completed" ? "bg-success text-white" : "bg-light text-muted border")" style="width:45px; height:45px;">
+                            <i class="fa fa-check-double"></i>
+                        </div>
+                        <div class="fw-bold small mt-2">Hoàn Thành</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancellation Window (BR-008 & BR-009) -->
+        @if (canCancel)
+        {
+            <div class="card border-warning mb-4 shadow-sm">
+                <div class="card-body p-3 bg-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="text-dark"><i class="fa fa-info-circle me-1"></i>Hủy đơn hàng (BR-008):</strong>
+                        <span class="small text-muted">Bạn có thể tự hủy đơn khi ở trạng thái 'Pending'. Một khi cửa hàng duyệt đơn, nút hủy sẽ tự động khóa (BR-009).</span>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm fw-bold ms-3" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <i class="fa fa-times-circle me-1"></i>Hủy Đơn
+                    </button>
+                </div>
+            </div>
+        }
+
+        <!-- Shipper Details if Delivering -->
+        @if (Model.ShipperUser != null)
+        {
+            <div class="card shadow-sm border-0 mb-4 bg-info bg-opacity-10">
+                <div class="card-body p-3">
+                    <h6 class="fw-bold text-info text-dark mb-1"><i class="fa fa-shipping-fast me-2"></i>Thông Tin Shipper Giao Hàng</h6>
+                    <div class="small text-dark">
+                        <div><strong>Họ tên Shipper:</strong> @Model.ShipperUser.FullName</div>
+                        <div><strong>Số điện thoại Shipper:</strong> @Model.ShipperUser.PhoneNumber</div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Order Items & Invoice Details -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-light py-3">
+                <h6 class="mb-0 fw-bold"><i class="fa fa-utensils me-2"></i>Chi Tiết Món Ăn</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Món ăn</th>
+                            <th>Đơn giá</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end pe-3">Thành tiền</th>
+                            @if (isCompleted && User.IsInRole("Customer"))
+                            {
+                                <th>Đánh giá (BR-010)</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var od in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td class="ps-3 fw-bold">@od.Product?.ProductName</td>
+                                <td>@od.UnitPrice.ToString("N0") VNĐ</td>
+                                <td class="text-center">@od.Quantity</td>
+                                <td class="text-end pe-3 fw-bold">@((od.UnitPrice * od.Quantity).ToString("N0")) VNĐ</td>
+                                @if (isCompleted && User.IsInRole("Customer"))
+                                {
+                                    <td>
+                                        <button class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#reviewModal_@od.ProductId">
+                                            <i class="fa fa-star me-1"></i>Đánh giá
+                                        </button>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-light p-3 text-end">
+                <div class="fw-bold fs-5 text-danger">Tổng Tiền: @totalMoney.ToString("N0") VNĐ</div>
+            </div>
+        </div>
+
+        <!-- Order Status Logs Timeline -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-light py-3">
+                <h6 class="mb-0 fw-bold"><i class="fa fa-history me-2"></i>Lịch Sử Thay Đổi Trạng Thái (OrderStatusLog)</h6>
+            </div>
+            <div class="card-body p-3">
+                <ul class="list-group list-group-flush">
+                    @foreach (var log in Model.StatusLogs.OrderByDescending(l => l.CreatedAt))
+                    {
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong class="text-primary">@log.NewStatus</strong>
+                                    <span class="small text-muted me-2">(từ @log.PreviousStatus)</span>
+                                    <span class="badge bg-secondary">@log.ChangedBy</span>
+                                </div>
+                                <span class="small text-muted">@log.CreatedAt.ToString("HH:mm:ss dd/MM/yyyy")</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(log.Reason))
+                            {
+                                <div class="small text-secondary mt-1"><i class="fa fa-quote-left me-1"></i>@log.Reason</div>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Cancel Order Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/User/CancelOrder">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="orderId" value="@Model.OrderId" />
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold">Xác Nhận Hủy Đơn Hàng #@Model.OrderId</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Lý do hủy đơn:</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="Nhập lý do muốn hủy đơn hàng..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger fw-bold">Hủy Đơn Hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Review Item Modals (BR-010) -->
+@if (isCompleted && User.IsInRole("Customer"))
+{
+    @foreach (var od in Model.OrderDetails)
+    {
+        <div class="modal fade" id="reviewModal_@od.ProductId" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" action="/User/SubmitReview">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@Model.OrderId" />
+                        <input type="hidden" name="productId" value="@od.ProductId" />
+
+                        <div class="modal-header bg-warning text-dark">
+                            <h5 class="modal-title fw-bold"><i class="fa fa-star me-2"></i>Đánh Giá Món: @od.Product?.ProductName</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Chọn Số Sao Đánh Giá (1 - 5 Sao):</label>
+                                <select name="rating" class="form-select fw-bold text-warning">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 Sao - Rất ngon / Rất hài lòng)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 Sao - Ngon)</option>
+                                    <option value="3">⭐⭐⭐ (3 Sao - Bình thường)</option>
+                                    <option value="2">⭐⭐ (2 Sao - Chưa hài lòng)</option>
+                                    <option value="1">⭐ (1 Sao - Tệ)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Nội dung nhận xét:</label>
+                                <textarea name="comment" class="form-control" rows="3" placeholder="Viết nhận xét trải nghiệm món ăn của bạn..." required></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-warning fw-bold">Gửi Đánh Giá</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}

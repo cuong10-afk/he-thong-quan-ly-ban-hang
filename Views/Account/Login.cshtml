@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Đăng nhập Khách hàng / Nhân viên";
+    var selectedRole = ViewBag.SelectedRole as string ?? "";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h4 class="mb-0 fw-bold"><i class="fa fa-hamburger me-2"></i>Fast Food Online</h4>
+                <small>Đăng nhập Khách Hàng & Vận Hành</small>
+            </div>
+            <div class="card-body p-4">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fa fa-exclamation-circle me-2"></i>@ViewBag.Error
+                    </div>
+                }
+
+                <form method="post" action="/Account/Login">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold"><i class="fa fa-user-tag me-1"></i>Chọn Vai Trò Đăng Nhập:</label>
+                        <select name="selectedRole" class="form-select bg-light fw-bold text-primary">
+                            <option value="Customer" selected="@(selectedRole == "Customer")">🛒 Khách Hàng (Customer)</option>
+                            <option value="Kitchen" selected="@(selectedRole == "Kitchen")">👨‍🍳 Kitchen Staff (Nhà Bếp KDS)</option>
+                            <option value="Shipper" selected="@(selectedRole == "Shipper")">🛵 Shipper (Giao Hàng)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên đăng nhập</label>
+                        <input type="text" name="username" class="form-control" placeholder="Nhập tên đăng nhập" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mật khẩu</label>
+                        <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold fs-6">
+                        <i class="fa fa-sign-in-alt me-2"></i>Đăng Nhập
+                    </button>
+                </form>
+
+                <hr />
+                <div class="text-center">
+                    <a href="/Account/Register" class="btn btn-outline-secondary btn-sm"><i class="fa fa-user-plus me-1"></i>Đăng ký tài khoản Khách hàng</a>
+                </div>
+
+                <div class="mt-4 p-3 bg-light rounded border">
+                    <div class="fw-bold text-secondary mb-1" style="font-size:12px;">🔑 TÀI KHOẢN MẪU:</div>
+                    <ul class="mb-0 ps-3 text-muted" style="font-size:12px;">
+                        <li><strong>Customer:</strong> <code>customer1</code> / <code>Customer@123</code></li>
+                        <li><strong>Kitchen:</strong> <code>kitchen</code> / <code>Kitchen@123</code></li>
+                        <li><strong>Shipper:</strong> <code>shipper1</code> / <code>Shipper@123</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

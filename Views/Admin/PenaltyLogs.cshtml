@@ -1,0 +1,49 @@
+@model IEnumerable<NorthwindMVC.Models.UserPenaltyLog>
+@{
+    ViewData["Title"] = "Nhật ký vi phạm & bùng hàng";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-danger mb-1"><i class="fa fa-exclamation-triangle me-2"></i>Nhật Ký Vi Phạm & Boom Hàng (BR-007)</h3>
+        <p class="text-muted mb-0">Theo dõi các trường hợp bùng hàng COD để tự động kích hoạt chế độ phạt khóa COD 30 ngày.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-center text-muted">
+                <i class="fa fa-shield-alt fs-2 mb-2 text-success"></i>
+                <div>Chưa có ghi nhận vi phạm boom hàng nào trong hệ thống.</div>
+            </div>
+        }
+        else
+        {
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">ID Nhật Ký</th>
+                        <th>Mã đơn vi phạm</th>
+                        <th>Số điện thoại vi phạm</th>
+                        <th>Thời gian vi phạm</th>
+                        <th>Lý do vi phạm</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td class="ps-3 fw-bold">#@log.LogId</td>
+                            <td class="fw-bold text-primary">#@log.OrderId</td>
+                            <td class="fw-bold text-danger">@log.PhoneNumber</td>
+                            <td>@log.CreatedAt.ToString("HH:mm:ss dd/MM/yyyy")</td>
+                            <td><span class="badge bg-warning text-dark">@log.Reason</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

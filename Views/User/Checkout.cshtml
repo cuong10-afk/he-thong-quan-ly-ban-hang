@@ -1,0 +1,93 @@
+@model List<NorthwindMVC.Controllers.CartItem>
+@{
+    ViewData["Title"] = "Thanh toán";
+    decimal total = ViewBag.Total ?? 0;
+    decimal grandTotal = total + 15000;
+    bool isCodAllowed = ViewBag.IsCodAllowed ?? true;
+    bool isCodBlocked = ViewBag.IsCodBlocked ?? false;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0 fw-bold"><i class="fa fa-clipboard-check me-2"></i>Xác Nhận & Thanh Toán Đơn Hàng</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="/User/PlaceOrder">
+                    @Html.AntiForgeryToken()
+
+                    <h5 class="fw-bold mb-3 text-secondary"><i class="fa fa-user me-2"></i>Thông Tin Người Nhận Hàng (BR-003)</h5>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Họ và tên người nhận <span class="text-danger">*</span></label>
+                        <input type="text" name="recipientName" class="form-control" value="@ViewBag.RecipientName" placeholder="Nhập họ và tên người nhận" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số điện thoại liên hệ (VN 10 số) <span class="text-danger">*</span></label>
+                        <input type="text" name="recipientPhone" class="form-control" value="@ViewBag.RecipientPhone" placeholder="Ví dụ: 0987654321" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Địa chỉ giao hàng chi tiết <span class="text-danger">*</span></label>
+                        <input type="text" name="deliveryAddress" class="form-control" value="@ViewBag.DeliveryAddress" placeholder="Số nhà, tên đường, phường/xã, quận/huyện" required />
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <h5 class="fw-bold mb-3 text-secondary"><i class="fa fa-wallet me-2"></i>Phương Thức Thanh Toán</h5>
+
+                    @if (isCodBlocked)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fa fa-ban me-2"></i><strong>Khóa COD (BR-007):</strong> Số điện thoại / Tài khoản này đã bị tạm khóa COD trong 30 ngày do lịch sử bùng hàng 3 lần. Vui lòng sử dụng cổng VNPAY.
+                        </div>
+                    }
+
+                    @if (total >= 2000000)
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fa fa-info-circle me-2"></i><strong>Quy tắc BR-006:</strong> Đơn hàng từ 2.000.000 VNĐ trở lên bắt buộc thanh toán Online qua VNPAY.
+                        </div>
+                    }
+
+                    <div class="form-check p-3 border rounded mb-2 @(!isCodAllowed ? "bg-light opacity-50" : "")">
+                        <input class="form-check-input ms-0 me-2" type="radio" name="paymentMethod" id="pmCod" value="COD" @(isCodAllowed ? "checked" : "disabled") />
+                        <label class="form-check-label fw-bold" for="pmCod">
+                            💵 Thanh toán khi nhận hàng (COD)
+                        </label>
+                        <div class="small text-muted ms-4">Chỉ áp dụng cho đơn dưới 2.000.000 VNĐ (BR-005).</div>
+                    </div>
+
+                    <div class="form-check p-3 border rounded mb-4">
+                        <input class="form-check-input ms-0 me-2" type="radio" name="paymentMethod" id="pmVnPay" value="VNPAY" @(!isCodAllowed ? "checked" : "") />
+                        <label class="form-check-label fw-bold text-primary" for="pmVnPay">
+                            💳 Thanh toán Online qua VNPAY (ATM, QR Code, Thẻ quốc tế)
+                        </label>
+                        <div class="small text-muted ms-4">Xác thực giao dịch tự động nhanh chóng và an toàn qua cổng VNPAY API.</div>
+                    </div>
+
+                    <div class="bg-light p-3 rounded mb-4 border">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Tiền hàng:</span>
+                            <span>@total.ToString("N0") VNĐ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Phí vận chuyển:</span>
+                            <span>15.000 VNĐ</span>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>Tổng Tiền Đơn Hàng:</span>
+                            <span class="text-danger">@grandTotal.ToString("N0") VNĐ</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-3 fw-bold fs-5 shadow">
+                        <i class="fa fa-check-circle me-2"></i>XÁC NHẬN ĐẶT HÀNG
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

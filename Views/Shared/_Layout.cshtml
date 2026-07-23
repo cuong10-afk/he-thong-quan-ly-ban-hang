@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] — Fast Food Online (FFO)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="~/css/site.css"/>
+</head>
+<body class="app-body">
+<div class="d-flex" style="min-height:100vh">
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar d-flex flex-column" style="width:260px; background:#1e293b; color:#fff;">
+        <div class="sidebar-header p-3 d-flex align-items-center border-bottom border-secondary">
+            <div class="sidebar-logo fs-3 me-2">🍔</div>
+            <div>
+                <div class="fw-bold text-white fs-6">Fast Food Online</div>
+                <div style="font-size:12px; color:#94a3b8">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span><i class="fa fa-user-circle me-1"></i>@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                    }
+                    else
+                    {
+                        <span><i class="fa fa-user me-1"></i>Khách hàng (Guest)</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav flex-column p-2 gap-1 flex-grow-1">
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="nav-section-label text-uppercase text-muted px-2 py-1" style="font-size:11px; font-weight:bold;">QUẢN TRỊ VIÊN</div>
+                <a class="nav-link text-white rounded p-2" href="/Admin/Dashboard"><i class="fa fa-chart-line me-2"></i>Thống Kê Doanh Thu</a>
+                <a class="nav-link text-white rounded p-2" href="/Admin/Users"><i class="fa fa-users-cog me-2"></i>Quản Lý Nhân Viên & Khách Hàng</a>
+                <a class="nav-link text-white rounded p-2" href="/Admin/Products"><i class="fa fa-utensils me-2"></i>Danh Mục & Món Ăn</a>
+                <a class="nav-link text-white rounded p-2" href="/Admin/Orders"><i class="fa fa-list-alt me-2"></i>Tất Cả Đơn Hàng</a>
+                <a class="nav-link text-white rounded p-2" href="/Admin/PenaltyLogs"><i class="fa fa-exclamation-triangle me-2 text-warning"></i>Nhật Ký Phạt (BR-007)</a>
+            }
+            else if (User.IsInRole("StoreManager"))
+            {
+                <div class="nav-section-label text-uppercase text-muted px-2 py-1" style="font-size:11px; font-weight:bold;">STORE MANAGER</div>
+                <a class="nav-link text-white rounded p-2" href="/StoreManager/PendingOrders"><i class="fa fa-bell me-2 text-warning"></i>Duyệt & Phân Đơn Hàng</a>
+                <a class="nav-link text-white rounded p-2" href="/StoreManager/ManageMenu"><i class="fa fa-hamburger me-2"></i>Quản Lý Thực Đơn & Giá</a>
+            }
+            else if (User.IsInRole("Kitchen"))
+            {
+                <div class="nav-section-label text-uppercase text-muted px-2 py-1" style="font-size:11px; font-weight:bold;">NHÀ BẾP (KITCHEN KDS)</div>
+                <a class="nav-link text-white rounded p-2" href="/Kitchen/Queue"><i class="fa fa-fire me-2 text-danger"></i>Màn Hình Chế Biến KDS</a>
+            }
+            else if (User.IsInRole("Shipper"))
+            {
+                <div class="nav-section-label text-uppercase text-muted px-2 py-1" style="font-size:11px; font-weight:bold;">SHIPPER GIAO HÀNG</div>
+                <a class="nav-link text-white rounded p-2" href="/Shipper/Tasks"><i class="fa fa-motorcycle me-2 text-info"></i>Đơn Hàng Được Gán</a>
+            }
+            else
+            {
+                <div class="nav-section-label text-uppercase text-muted px-2 py-1" style="font-size:11px; font-weight:bold;">MUA SẮM ONLINE</div>
+                <a class="nav-link text-white rounded p-2" href="/User/Products"><i class="fa fa-utensils me-2"></i>Thực Đơn Món Ăn</a>
+                <a class="nav-link text-white rounded p-2" href="/User/Cart"><i class="fa fa-shopping-cart me-2"></i>Giỏ Hàng</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="nav-link text-white rounded p-2" href="/User/MyOrders"><i class="fa fa-history me-2"></i>Lịch Sử Đơn Hàng</a>
+                }
+            }
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="nav-section-label text-uppercase text-muted px-2 py-1 mt-3" style="font-size:11px; font-weight:bold;">TÀI KHOẢN</div>
+                <a class="nav-link text-white rounded p-2" href="/Account/Profile"><i class="fa fa-user-edit me-2"></i>Thông Tin Cá Nhân</a>
+                <a class="nav-link text-white rounded p-2" href="/Account/ChangePassword"><i class="fa fa-key me-2"></i>Đổi Mật Khẩu</a>
+            }
+        </nav>
+
+        <!-- Footer / Auth Action -->
+        <div class="p-3 border-top border-secondary">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" action="/Account/Logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger w-100 btn-sm">
+                        <i class="fa fa-right-from-bracket me-2"></i>Đăng xuất
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a href="/Account/Login" class="btn btn-warning w-100 btn-sm mb-2 fw-bold"><i class="fa fa-sign-in-alt me-2"></i>Đăng Nhập</a>
+                <a href="/Account/Register" class="btn btn-outline-light w-100 btn-sm"><i class="fa fa-user-plus me-2"></i>Đăng Ký</a>
+            }
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content flex-fill bg-light p-4" style="overflow-y:auto; max-height:100vh;">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa fa-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

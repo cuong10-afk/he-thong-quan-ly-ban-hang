@@ -1,0 +1,102 @@
+@model List<NorthwindMVC.Controllers.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = ViewBag.Total ?? 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-primary mb-0"><i class="fa fa-shopping-cart me-2"></i>Giỏ Hàng Của Bạn</h3>
+    <a href="/User/Products" class="btn btn-outline-primary"><i class="fa fa-arrow-left me-1"></i>Tiếp tục chọn món</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm border-0 py-5 text-center">
+        <div class="display-3 text-muted mb-3"><i class="fa fa-shopping-basket"></i></div>
+        <h4>Giỏ hàng của bạn đang trống!</h4>
+        <p class="text-muted">Hãy chọn các món ăn hấp dẫn từ thực đơn của cửa hàng.</p>
+        <div>
+            <a href="/User/Products" class="btn btn-primary btn-lg fw-bold"><i class="fa fa-utensils me-2"></i>Xem Thực Đơn</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-0">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Món ăn</th>
+                                <th>Đơn giá</th>
+                                <th style="width:140px;">Số lượng (Max 20)</th>
+                                <th>Thành tiền</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-bold">@item.ProductName</td>
+                                    <td>@item.UnitPrice.ToString("N0") VNĐ</td>
+                                    <td>
+                                        <form method="post" action="/User/UpdateCart" class="d-flex align-items-center gap-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="productId" value="@item.ProductId" />
+                                            <input type="number" name="quantity" class="form-control form-control-sm text-center" value="@item.Quantity" min="1" max="20" onchange="this.form.submit()" />
+                                        </form>
+                                    </td>
+                                    <td class="fw-bold text-danger">@((item.UnitPrice * item.Quantity).ToString("N0")) VNĐ</td>
+                                    <td>
+                                        <form method="post" action="/User/RemoveFromCart">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="productId" value="@item.ProductId" />
+                                            <button type="submit" class="btn btn-link text-danger p-0"><i class="fa fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="fa fa-receipt me-2"></i>Tóm Tắt Đơn Hàng</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tiền món:</span>
+                        <span class="fw-bold">@total.ToString("N0") VNĐ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí giao hàng:</span>
+                        <span class="fw-bold">15.000 VNĐ</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Tổng thanh toán:</span>
+                        <span class="fs-5 fw-bold text-danger">@((total + 15000).ToString("N0")) VNĐ</span>
+                    </div>
+
+                    @if (total < 30000)
+                    {
+                        <div class="alert alert-warning mb-3 p-2 text-center" style="font-size:13px;">
+                            <i class="fa fa-exclamation-triangle me-1"></i>Giá trị đơn hàng tối thiểu là 30.000 VNĐ (BR-001). Bạn cần thêm món để thanh toán.
+                        </div>
+                    }
+
+                    <a href="/User/Checkout" class="btn btn-warning w-100 py-2 fw-bold fs-6 @(total < 30000 ? "disabled" : "")">
+                        <i class="fa fa-credit-card me-2"></i>Tiến Hành Đặt Hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

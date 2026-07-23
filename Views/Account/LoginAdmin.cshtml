@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Đăng nhập Cổng Quản Trị";
+    var selectedRole = ViewBag.SelectedRole as string ?? "";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0 border-top border-4 border-dark">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h4 class="mb-0 fw-bold"><i class="fa fa-user-shield me-2"></i>Cổng Quản Trị Hệ Thống</h4>
+                <small class="text-warning">Đăng nhập dành riêng cho Admin & Store Manager</small>
+            </div>
+            <div class="card-body p-4">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fa fa-exclamation-circle me-2"></i>@ViewBag.Error
+                    </div>
+                }
+
+                <form method="post" action="/Account/LoginAdmin">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold"><i class="fa fa-user-tag me-1"></i>Chọn Vai Trò Quản Lý:</label>
+                        <select name="selectedRole" class="form-select bg-light fw-bold text-dark">
+                            <option value="Admin" selected="@(selectedRole == "Admin")">👑 Admin (Quản Trị Hệ Thống)</option>
+                            <option value="StoreManager" selected="@(selectedRole == "StoreManager")">👔 Store Manager (Quản Lý Cửa Hàng)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên đăng nhập quản trị</label>
+                        <input type="text" name="username" class="form-control" placeholder="Nhập tên đăng nhập admin/manager" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mật khẩu</label>
+                        <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 py-2 fw-bold fs-6">
+                        <i class="fa fa-key me-2"></i>Đăng Nhập Quản Trị
+                    </button>
+                </form>
+
+                <hr />
+                <div class="text-center">
+                    <a href="/Account/Login" class="btn btn-outline-primary btn-sm"><i class="fa fa-arrow-left me-1"></i>Quay lại trang Đăng nhập Khách hàng</a>
+                </div>
+
+                <div class="mt-4 p-3 bg-light rounded border">
+                    <div class="fw-bold text-secondary mb-1" style="font-size:12px;">🔑 TÀI KHOẢN QUẢN TRỊ MẪU:</div>
+                    <ul class="mb-0 ps-3 text-muted" style="font-size:12px;">
+                        <li><strong>Admin:</strong> <code>admin</code> / <code>Admin@123</code></li>
+                        <li><strong>Store Manager:</strong> <code>manager</code> / <code>Manager@123</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

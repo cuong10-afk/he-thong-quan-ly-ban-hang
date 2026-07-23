@@ -1,0 +1,200 @@
+@model IEnumerable<NorthwindMVC.Models.Product>
+@{
+    ViewData["Title"] = "Quản lý Sản phẩm";
+    var categories = ViewBag.Categories as IEnumerable<NorthwindMVC.Models.Category> ?? new List<NorthwindMVC.Models.Category>();
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div class="page-header mb-0">
+        <h1>🏷️ Quản lý Sản phẩm</h1>
+        <p>Tổng cộng <strong>@ViewBag.Total</strong> sản phẩm</p>
+    </div>
+    <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="fa fa-plus me-1"></i> Thêm sản phẩm
+    </button>
+</div>
+
+<!-- Bộ lọc -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius:12px">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2">
+            <div class="col-md-6">
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="🔍 Tìm kiếm sản phẩm..."/>
+            </div>
+            <div class="col-md-4">
+                <select name="categoryId" class="form-select">
+                    <option value="">-- Tất cả danh mục --</option>
+                    @foreach (var c in categories)
+                    {
+                        <option value="@c.CategoryId" selected="@(ViewBag.CategoryId==c.CategoryId)">@c.CategoryName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Lọc</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng sản phẩm -->
+<div class="card border-0 shadow-sm" style="border-radius:12px;overflow:hidden">
+    <table class="table table-custom mb-0">
+        <thead>
+            <tr>
+                <th>ID</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Đơn giá</th><th>Tồn kho</th><th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td><code>#@p.ProductId</code></td>
+                    <td class="fw-semibold">@p.ProductName</td>
+                    <td><span class="badge bg-light text-secondary border">@(p.Category?.CategoryName ?? "—")</span></td>
+                    <td class="text-success fw-bold">@string.Format("{0:N0} đ", p.UnitPrice)</td>
+                    <td>
+                        @if (p.UnitsInStock <= 5)
+                        { <span class="badge-locked">@p.UnitsInStock</span> }
+                        else
+                        { <span class="badge-active">@p.UnitsInStock</span> }
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1"
+                            onclick="openEdit(@p.ProductId,'@Html.Raw(p.ProductName.Replace("'","\\\'"))',@p.CategoryId,@(p.UnitPrice??0),@(p.UnitsInStock??0),'@(p.QuantityPerUnit??"")')">
+                            ✏ Sửa
+                        </button>
+                        <form method="post" action="/Admin/DeleteProduct" class="d-inline"
+                              onsubmit="return confirm('Xóa sản phẩm này?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.ProductId"/>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Phân trang -->
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i==ViewBag.Page?"active":"")">
+                    <a class="page-link" href="?page=@i&search=@ViewBag.Search&categoryId=@ViewBag.CategoryId">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+<!-- Modal Thêm sản phẩm -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:16px">
+            <form method="post" action="/Admin/CreateProduct">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">➕ Thêm sản phẩm mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Tên sản phẩm</label>
+                            <input type="text" name="productName" class="form-control" required/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Danh mục</label>
+                            <select name="categoryId" class="form-select" required>
+                                @foreach (var c in categories)
+                                { <option value="@c.CategoryId">@c.CategoryName</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Đơn giá (đ)</label>
+                            <input type="number" step="0.01" name="unitPrice" class="form-control" required/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Tồn kho</label>
+                            <input type="number" name="unitsInStock" class="form-control" required/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Quy cách</label>
+                            <input type="text" name="quantityPerUnit" class="form-control" placeholder="VD: 10 boxes"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn-primary-custom">Thêm sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa sản phẩm -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:16px">
+            <form method="post" action="/Admin/EditProduct">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editId"/>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">✏ Chỉnh sửa sản phẩm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Tên sản phẩm</label>
+                            <input type="text" name="productName" id="editName" class="form-control" required/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Danh mục</label>
+                            <select name="categoryId" id="editCategoryId" class="form-select">
+                                @foreach (var c in categories)
+                                { <option value="@c.CategoryId">@c.CategoryName</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Đơn giá (đ)</label>
+                            <input type="number" step="0.01" name="unitPrice" id="editPrice" class="form-control"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Tồn kho</label>
+                            <input type="number" name="unitsInStock" id="editStock" class="form-control"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Quy cách</label>
+                            <input type="text" name="quantityPerUnit" id="editQty" class="form-control"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn-primary-custom">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openEdit(id, name, catId, price, stock, qty) {
+    document.getElementById('editId').value = id;
+    document.getElementById('editName').value = name;
+    document.getElementById('editCategoryId').value = catId;
+    document.getElementById('editPrice').value = price;
+    document.getElementById('editStock').value = stock;
+    document.getElementById('editQty').value = qty;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>
+}

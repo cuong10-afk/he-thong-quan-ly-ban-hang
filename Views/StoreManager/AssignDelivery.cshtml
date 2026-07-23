@@ -1,0 +1,111 @@
+@model NorthwindMVC.Models.Order
+@{
+    ViewData["Title"] = $"Phân công giao đơn #{Model.OrderId}";
+    var shippers = ViewBag.Shippers as List<NorthwindMVC.Models.AppUser> ?? new();
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0 fw-bold"><i class="fa fa-motorcycle me-2"></i>Phân Công Giao Hàng Cho Đơn #{Model.OrderId}</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="bg-light p-3 rounded mb-4 border">
+                    <h6 class="fw-bold mb-2 text-secondary">Thông Tin Đơn Hàng #@Model.OrderId</h6>
+                    <div><strong>Người nhận:</strong> @Model.RecipientName (@Model.RecipientPhone)</div>
+                    <div><strong>Địa chỉ giao:</strong> @Model.DeliveryAddress</div>
+                    <div><strong>Tổng tiền:</strong> @((Model.OrderDetails.Sum(od => od.UnitPrice * od.Quantity) + Model.ShippingFee).ToString("N0")) VNĐ (@Model.PaymentMethod)</div>
+                </div>
+
+                <ul class="nav nav-tabs nav-justified mb-4" id="deliveryTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold" id="inhouse-tab" data-bs-toggle="tab" data-bs-target="#inhouse" type="button" role="tab">
+                            🛵 Shipper Nội Bộ (UC-26)
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold" id="3pl-tab" data-bs-toggle="tab" data-bs-target="#tpl" type="button" role="tab">
+                            📦 Đối Tác 3PL / Ngoài (UC-27)
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="deliveryTabContent">
+                    <!-- Tab In-house Shipper -->
+                    <div class="tab-pane fade show active" id="inhouse" role="tabpanel">
+                        <h6 class="fw-bold mb-3">Danh Sách Shipper Nội Bộ (Quy tắc BR-012 & BR-013)</h6>
+                        @if (!shippers.Any())
+                        {
+                            <div class="alert alert-warning">Không có Shipper nội bộ nào trong hệ thống.</div>
+                        }
+                        else
+                        {
+                            <div class="list-group mb-3">
+                                @foreach (var s in shippers)
+                                {
+                                    bool isOnline = s.IsOnline;
+                                    bool isLoadFull = s.CurrentLoad >= 3;
+                                    bool canAssign = isOnline && !isLoadFull;
+
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-bold fs-6">@s.FullName (@s.Username)</div>
+                                            <div class="small text-muted">SĐT: @s.PhoneNumber</div>
+                                            <div class="mt-1">
+                                                @if (isOnline)
+                                                {
+                                                    <span class="badge bg-success">🟢 ONLINE</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">🔴 OFFLINE (BR-012)</span>
+                                                }
+                                                <span class="badge bg-info text-dark ms-1">Tải hiện tại: @s.CurrentLoad / 3 đơn (BR-013)</span>
+                                            </div>
+                                        </div>
+                                        <form method="post" action="/StoreManager/ProcessAssignInHouse">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                                            <input type="hidden" name="shipperId" value="@s.Id" />
+                                            <button type="submit" class="btn btn-primary btn-sm fw-bold px-3" @(!canAssign ? "disabled" : "")>
+                                                Gán Đơn Này
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Tab 3PL External Courier -->
+                    <div class="tab-pane fade" id="tpl" role="tabpanel">
+                        <h6 class="fw-bold mb-3">Gửi Yêu Cầu Đặt Xe Đối Tác Vận Chuyển Thứ 3 (GrabExpress / Ahamove)</h6>
+                        <form method="post" action="/StoreManager/ProcessAssign3PL">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Chọn đối tác vận chuyển API:</label>
+                                <select name="courierPartner" class="form-select fw-bold">
+                                    <option value="GrabExpress">GrabExpress Fast Food Delivery</option>
+                                    <option value="Ahamove Food">Ahamove Instant Delivery</option>
+                                    <option value="ShopeeFood Express">ShopeeFood Driver API</option>
+                                </select>
+                            </div>
+
+                            <div class="alert alert-info small mb-3">
+                                <i class="fa fa-info-circle me-1"></i>Hệ thống sẽ tự động kết nối API truyền thông tin mã hóa và địa chỉ giao hàng tới tài xế đối tác (UC-27).
+                            </div>
+
+                            <button type="submit" class="btn btn-warning w-100 fw-bold py-2">
+                                <i class="fa fa-paper-plane me-2"></i>Xác Nhận Book Đội Vận Chuyển 3PL
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
